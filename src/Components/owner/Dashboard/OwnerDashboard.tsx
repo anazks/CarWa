@@ -173,7 +173,7 @@ export default function OwnerDashboard() {
           title="Recent bookings"
           subtitle="Bookings made by customers for your shop"
           icon={<CalendarCheck />}
-          actions={
+          action={
             <Button variant="outline" size="sm" onClick={() => navigate("/owner/bookings")}>
               View all
             </Button>

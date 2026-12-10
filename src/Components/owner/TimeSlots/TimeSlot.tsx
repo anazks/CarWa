@@ -285,7 +285,7 @@ export default function OwnerTimeSlots() {
             title="Available slots"
             subtitle="Live bookable slots (full slots are automatically hidden)"
             icon={<Clock />}
-            actions={
+            action={
               <div className="flex flex-wrap items-center gap-2">
                 <select
                   value={slotVehicle}

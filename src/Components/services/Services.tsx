@@ -139,14 +139,16 @@ export default function Services() {
       {/* Main Content */}
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         {error && (
-          <Alert tone="error" className="mb-6">
-            <div className="flex items-center justify-between gap-4">
-              <span>{error}</span>
-              <button onClick={fetchServices} className="inline-flex items-center gap-1 font-semibold hover:underline">
-                <RotateCcw className="h-3.5 w-3.5" /> Retry
-              </button>
-            </div>
-          </Alert>
+          <div className="mb-6">
+            <Alert tone="error">
+              <div className="flex items-center justify-between gap-4">
+                <span>{error}</span>
+                <button onClick={fetchServices} className="inline-flex items-center gap-1 font-semibold hover:underline">
+                  <RotateCcw className="h-3.5 w-3.5" /> Retry
+                </button>
+              </div>
+            </Alert>
+          </div>
         )}
 
         {loading ? (
