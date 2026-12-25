@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'CleanRide - Car Wash Booking',
         short_name: 'CleanRide',
         description: 'Book your car wash anytime, anywhere!',
-        theme_color: '#1b5ef5',
+        theme_color: '#154f92',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',

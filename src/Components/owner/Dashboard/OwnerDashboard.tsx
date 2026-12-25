@@ -67,7 +67,7 @@ export default function OwnerDashboard() {
 
     return [
       { icon: CalendarCheck, label: "Total bookings", value: String(bookings.length), tone: "bg-brand-50 text-brand-600" },
-      { icon: CalendarDays, label: "Today", value: String(todayCount), tone: "bg-cyan-50 text-cyan-600" },
+      { icon: CalendarDays, label: "Today", value: String(todayCount), tone: "bg-accent-50 text-accent-600" },
       { icon: IndianRupee, label: "Revenue", value: `₹${totalRevenue.toLocaleString("en-IN")}`, tone: "bg-emerald-50 text-emerald-600" },
       { icon: Clock, label: "Active", value: String(activeCount), tone: "bg-amber-50 text-amber-600" },
     ];
@@ -108,7 +108,7 @@ export default function OwnerDashboard() {
         )}
 
         {/* Simple Welcome Banner */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-700 via-brand-600 to-cyan-500 p-6 text-white sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-700 via-brand-600 to-accent-500 p-6 text-white sm:p-8">
           <div className="bg-grid absolute inset-0 opacity-40" />
           <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>

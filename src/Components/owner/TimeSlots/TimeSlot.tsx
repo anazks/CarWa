@@ -199,7 +199,7 @@ export default function OwnerTimeSlots() {
         >
           <div className="grid gap-4 sm:grid-cols-3">
             {[
-              { key: "Bike" as VehicleType, label: "Bikes at a time", icon: <Bike className="h-5 w-5" />, tone: "bg-cyan-50 text-cyan-600" },
+              { key: "Bike" as VehicleType, label: "Bikes at a time", icon: <Bike className="h-5 w-5" />, tone: "bg-accent-50 text-accent-600" },
               { key: "Car" as VehicleType, label: "Cars at a time", icon: <Car className="h-5 w-5" />, tone: "bg-brand-50 text-brand-600" },
               { key: "Heavy Vehicle" as VehicleType, label: "Heavy vehicles at a time", icon: <Truck className="h-5 w-5" />, tone: "bg-amber-50 text-amber-600" },
             ].map(({ key, label, icon, tone }) => (

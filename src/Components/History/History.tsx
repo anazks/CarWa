@@ -4,10 +4,12 @@ import { getBookingHistory } from "../../Api/Booking";
 import { useNavigate } from "react-router-dom";
 import Button from "../ui/Button";
 import { Alert, Badge, EmptyState, Skeleton } from "../ui/Feedback";
+import { useAuth } from "../../Context/UserContext";
+import AdvanceReceipt from "./AdvanceReceipt";
 
 interface Booking {
   _id: string;
-  shopId: string;
+  shopId: { _id?: string; ShopName?: string } | string | null;
   washerName: string;
   bookingDate: string;
   startTime?: string;
@@ -31,7 +33,13 @@ interface Booking {
   bookingTimestamp?: string;
   createdAt?: string;
   remainingAmount?: number;
+  paymentId?: string;
+  vehicle?: string;
+  vehicleSubType?: string;
 }
+
+const shopNameOf = (b: Booking) =>
+  b.shopId && typeof b.shopId === "object" && b.shopId.ShopName ? b.shopId.ShopName : "";
 
 type DisplayStatus = Booking["bookingStatus"] | "upcoming";
 type Filter = "all" | "upcoming" | "completed" | "cancelled";
@@ -84,6 +92,12 @@ export default function History() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  const [receiptFor, setReceiptFor] = useState<Booking | null>(null);
+  const { user } = useAuth();
+  const customer = {
+    name: `${user?.firstName || ""} ${user?.lastName || ""}`.trim() || localStorage.getItem("name") || "",
+    email: user?.email || localStorage.getItem("email") || "",
+  };
 
   useEffect(() => {
     fetchBookingHistory();
@@ -144,9 +158,11 @@ export default function History() {
 
   const handleBookNow = () => navigate("/#nearby");
 
-  const handleViewReceipt = (bookingId: string) => {
-    // TODO: implement receipt view
-    console.log("View receipt for booking:", bookingId);
+  const handleViewReceipt = (booking: Booking) => setReceiptFor(booking);
+
+  const handleCancel = (bookingId: string) => {
+    // TODO: implement cancellation
+    console.log("Cancel booking:", bookingId);
   };
 
   const handleReschedule = (bookingId: string) => {
@@ -262,7 +278,7 @@ export default function History() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h2 className="truncate text-lg font-bold">{booking.washerName || "Car wash booking"}</h2>
+                          <h2 className="truncate text-lg font-bold">{shopNameOf(booking) || booking.washerName || "Car wash booking"}</h2>
                           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                             <span className="inline-flex items-center gap-1"><Hash className="h-3 w-3" />{booking._id.slice(-8).toUpperCase()}</span>
                             {bookingTime && <span>Booked {formatDate(bookingTime)}, {formatTime(bookingTime)}</span>}
@@ -297,21 +313,26 @@ export default function History() {
                         <span className="text-slate-500">Total</span>
                         <span className="text-base font-extrabold text-slate-900">₹{booking.totalPrice}</span>
                       </div>
-                      {booking.amountPaid > 0 && <span className="text-slate-500">Paid ₹{booking.amountPaid}</span>}
-                      {!!booking.remainingAmount && booking.remainingAmount > 0 && (
-                        <span className="font-semibold text-amber-600">Due ₹{booking.remainingAmount}</span>
+                      {booking.amountPaid > 0 && <span className="font-semibold text-emerald-700">Advance paid ₹{booking.amountPaid}</span>}
+                      {Math.max((booking.totalPrice || 0) - (booking.amountPaid || 0), 0) > 0 && (
+                        <span className="font-semibold text-amber-600">
+                          Balance ₹{Math.max((booking.totalPrice || 0) - (booking.amountPaid || 0), 0)} at center
+                        </span>
                       )}
                     </div>
-                    <div className="flex gap-2">
-                      {isActive ? (
+                    <div className="flex flex-wrap gap-2">
+                      {isActive && (
                         <>
                           <Button size="sm" variant="outline" onClick={() => handleReschedule(booking._id)}>Reschedule</Button>
-                          <Button size="sm" variant="danger" onClick={() => handleViewReceipt(booking._id)}>Cancel</Button>
+                          <Button size="sm" variant="danger" onClick={() => handleCancel(booking._id)}>Cancel</Button>
                         </>
-                      ) : (
-                        <Button size="sm" variant="secondary" onClick={() => handleViewReceipt(booking._id)} leftIcon={<Receipt className="h-4 w-4" />}>
+                      )}
+                      {booking.amountPaid > 0 ? (
+                        <Button size="sm" variant="secondary" onClick={() => handleViewReceipt(booking)} leftIcon={<Receipt className="h-4 w-4" />}>
                           View receipt
                         </Button>
+                      ) : (
+                        <span className="inline-flex h-9 items-center text-xs font-medium text-slate-400">No payment yet</span>
                       )}
                     </div>
                   </footer>
@@ -320,6 +341,8 @@ export default function History() {
             })}
         </div>
       </div>
+
+      {receiptFor && <AdvanceReceipt booking={receiptFor} customer={customer} onClose={() => setReceiptFor(null)} />}
     </div>
   );
 }

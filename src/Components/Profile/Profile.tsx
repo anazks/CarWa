@@ -144,13 +144,13 @@ export default function Profile() {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-slate-50">
       {/* Cover */}
-      <div className="h-36 bg-gradient-to-r from-brand-700 via-brand-600 to-cyan-500 sm:h-44" />
+      <div className="h-36 bg-gradient-to-r from-brand-700 via-brand-600 to-accent-500 sm:h-44" />
 
       <div className="mx-auto -mt-16 max-w-5xl px-4 pb-16 sm:px-6 lg:px-8">
         {/* Identity card */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-lift sm:p-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border-4 border-white bg-gradient-to-br from-brand-500 to-cyan-500 text-3xl font-extrabold text-white shadow-lg">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border-4 border-white bg-gradient-to-br from-brand-500 to-accent-500 text-3xl font-extrabold text-white shadow-lg">
               {initials}
             </div>
             <div className="min-w-0 flex-1">

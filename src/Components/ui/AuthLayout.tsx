@@ -43,7 +43,7 @@ export default function AuthLayout({ title, subtitle, children, footer, audience
       <aside className="relative hidden overflow-hidden bg-ink-950 p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_left,black_30%,transparent_75%)]" />
         <div className="absolute -top-32 -left-24 h-96 w-96 rounded-full bg-brand-600/40 blur-[120px]" />
-        <div className="absolute -bottom-40 right-0 h-96 w-96 rounded-full bg-cyan-500/25 blur-[120px]" />
+        <div className="absolute -bottom-40 right-0 h-96 w-96 rounded-full bg-accent-500/25 blur-[120px]" />
 
         <div className="relative">
           <Logo dark to={audience === "owner" ? "/owner/login" : "/"} subtitle={audience === "owner" ? "for Business" : undefined} />
@@ -54,7 +54,7 @@ export default function AuthLayout({ title, subtitle, children, footer, audience
           <ul className="mt-8 space-y-4">
             {copy.points.map((p) => (
               <li key={p} className="flex items-start gap-3 text-slate-300">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent-400" />
                 {p}
               </li>
             ))}

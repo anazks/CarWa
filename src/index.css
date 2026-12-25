@@ -6,24 +6,39 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-200: #99f6e4;
-  --color-brand-300: #5eead4;
-  --color-brand-400: #2dd4bf;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-brand-900: #134e4a;
-  --color-brand-950: #042f2e;
+  /* Primary: deep navy blue */
+  --color-brand-50: #eef5fb;
+  --color-brand-100: #d8e7f5;
+  --color-brand-200: #b3cfeb;
+  --color-brand-300: #82b0dd;
+  --color-brand-400: #4f8bcb;
+  --color-brand-500: #2a6bb3;
+  --color-brand-600: #154f92;
+  --color-brand-700: #0f4179;
+  --color-brand-800: #0b3463;
+  --color-brand-900: #0a2a4f;
+  --color-brand-950: #061a33;
 
-  --color-ink-900: #0f172a;
-  --color-ink-950: #0b1324;
+  /* Accent: aqua */
+  --color-accent-50: #f0fdfa;
+  --color-accent-100: #ccfbf1;
+  --color-accent-200: #99f6e4;
+  --color-accent-300: #5eead4;
+  --color-accent-400: #2dd4bf;
+  --color-accent-500: #14b8a6;
+  --color-accent-600: #0d9488;
+  --color-accent-700: #0f766e;
+  --color-accent-800: #115e59;
+  --color-accent-900: #134e4a;
 
-  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.06);
-  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.04), 0 12px 32px -10px rgb(15 23 42 / 0.14);
-  --shadow-glow: 0 10px 28px -10px rgb(13 148 136 / 0.45);
+  /* Dark surfaces (navy-black) */
+  --color-ink-900: #0b1b33;
+  --color-ink-950: #071426;
+
+  --shadow-soft: 0 1px 2px rgb(11 27 51 / 0.04), 0 4px 16px -4px rgb(11 27 51 / 0.07);
+  --shadow-lift: 0 2px 4px rgb(11 27 51 / 0.05), 0 16px 36px -12px rgb(11 27 51 / 0.18);
+  --shadow-glow: 0 10px 28px -10px rgb(21 79 146 / 0.55);
+  --shadow-glow-accent: 0 10px 28px -10px rgb(20 184 166 / 0.55);
 
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-float: float 6s ease-in-out infinite;
@@ -55,7 +70,7 @@
   }
 
   body {
-    @apply bg-slate-50 font-sans text-slate-700;
+    @apply bg-[#f6f8fb] font-sans text-slate-700;
   }
 
   h1, h2, h3, h4 {
@@ -67,7 +82,7 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-500;
+    @apply outline-2 outline-offset-2 outline-accent-500;
   }
 
   input[type="date"]::-webkit-calendar-picker-indicator,
@@ -93,7 +108,7 @@
 }
 
 @utility text-gradient {
-  background-image: linear-gradient(90deg, var(--color-brand-400), #22d3ee);
+  background-image: linear-gradient(90deg, var(--color-accent-300), var(--color-brand-300));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

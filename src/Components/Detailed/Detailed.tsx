@@ -7,6 +7,7 @@ import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet"
 import { useParams, useNavigate } from "react-router-dom"
 import { getShopDetails, getShopServices, getAvailbleSlots } from '../../Api/Shop'
 import { createBooking, createOrder, verifyPayment } from '../../Api/Booking'
+import { CATEGORY_LABEL, priceFor, shopCategories, subTypeLabel, type Category, type VehicleCategory } from '../../utils/vehiclePricing'
 import { useAuth } from '../../Context/UserContext'
 import Button from "../ui/Button"
 import { Badge, EmptyState, PageLoader } from "../ui/Feedback"
@@ -34,7 +35,7 @@ const SLOT_BOOKING_AMOUNT = 50
 const VEHICLE_ICONS: Record<string, typeof Car> = { Car, Bike, "Heavy Vehicle": Truck }
 
 // Types
-type ShopService = { _id: string; name: string; price: number; time: number; vehicleType: string[] }
+type ShopService = { _id: string; name: string; time: number; vehicleType: string[]; raw: any }
 type SelectedService = { id: string; name: string; price: number; duration: number }
 type TimeSlot = { time: string; availableSlots: number }
 type TimeSlots = { morning: readonly TimeSlot[]; afternoon: readonly TimeSlot[] }
@@ -243,36 +244,89 @@ const Step = ({ n, title, done, children, hint }: { n: number; title: string; do
   </div>
 )
 
-const VehicleSelector = ({ vehicle, onChange }: { vehicle: string; onChange: (v: string) => void }) => (
-  <div className="grid grid-cols-3 gap-2">
-    {DEFAULT_VEHICLE_TYPES.map((v) => {
-      const Icon = VEHICLE_ICONS[v]
-      const active = vehicle === v
-      return (
-        <button
-          key={v}
-          onClick={() => onChange(v)}
-          className={`flex flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-3 text-xs font-semibold transition ${
-            active ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 text-slate-600 hover:border-slate-300"
-          }`}
-        >
-          <Icon className="h-5 w-5" />
-          {v === "Heavy Vehicle" ? "Heavy" : v}
-        </button>
-      )
-    })}
-  </div>
-)
+const VehicleSelector = ({ categories, vehicle, subType, onChange, onSubTypeChange, fromPrice }: {
+  categories: VehicleCategory[];
+  vehicle: string;
+  subType: string;
+  onChange: (v: string) => void;
+  onSubTypeChange: (s: string) => void;
+  fromPrice: (category: string, subType: string) => number | null;
+}) => {
+  const current = categories.find((c) => c.category === vehicle)
+  return (
+    <div className="space-y-3">
+      <div className={`grid gap-2 ${categories.length >= 3 ? "grid-cols-3" : categories.length === 2 ? "grid-cols-2" : "grid-cols-1"}`}>
+        {categories.map(({ category: v }) => {
+          const Icon = VEHICLE_ICONS[v]
+          const active = vehicle === v
+          return (
+            <button
+              key={v}
+              onClick={() => onChange(v)}
+              className={`flex flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-3 text-xs font-semibold transition ${
+                active ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 text-slate-600 hover:border-slate-300"
+              }`}
+            >
+              <Icon className="h-5 w-5" />
+              {v === "Heavy Vehicle" ? "Heavy" : v}
+            </button>
+          )
+        })}
+      </div>
 
-const ServicesList = ({ services: availableServices, selectedServices, onToggle, vehicle }: {
+      {current && current.subTypes.length > 0 && (
+        <div>
+          <p className="mb-2 text-xs font-semibold text-slate-600">
+            Which {CATEGORY_LABEL[current.category as Category].toLowerCase()} do you have?
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {current.subTypes.map((st) => {
+              const active = subType === st.name
+              const from = fromPrice(current.category, st.name)
+              return (
+                <button
+                  key={st.name}
+                  onClick={() => onSubTypeChange(st.name)}
+                  className={`flex items-center justify-between gap-2 rounded-xl border-2 px-3 py-2.5 text-left transition ${
+                    active ? "border-brand-600 bg-brand-50" : "border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  <span className="min-w-0">
+                    <span className={`block truncate text-sm font-semibold ${active ? "text-brand-700" : "text-slate-800"}`}>{st.name}</span>
+                    {st.note && <span className="block text-xs text-slate-500">{st.note}</span>}
+                  </span>
+                  {from !== null && <span className="shrink-0 text-xs font-semibold text-slate-500">from ₹{from}</span>}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+const ServicesList = ({ services: availableServices, selectedServices, onToggle, vehicle, subType, needsSubType }: {
   services: ShopService[];
   selectedServices: SelectedService[];
   onToggle: (service: SelectedService) => void;
-  vehicle: string
+  vehicle: string;
+  subType: string;
+  needsSubType: boolean
 }) => {
   const filtered = useMemo(() =>
-    availableServices.filter((s) => s.vehicleType.includes(vehicle as any)),
-  [availableServices, vehicle])
+    availableServices
+      .map((s) => ({ ...s, price: priceFor(s.raw, vehicle, subType) }))
+      .filter((s): s is ShopService & { price: number } => s.price !== null),
+  [availableServices, vehicle, subType])
+
+  if (needsSubType) {
+    return (
+      <div className="rounded-xl border border-dashed border-slate-200 py-6 text-center text-sm text-slate-500">
+        Pick your {vehicle === "Heavy Vehicle" ? "vehicle" : vehicle.toLowerCase()} type above to see prices.
+      </div>
+    )
+  }
 
   if (filtered.length === 0) {
     return (
@@ -477,13 +531,18 @@ const ConfirmationModal = ({
 }) => {
   if (!isOpen) return null
 
-  const slotAmount = SLOT_BOOKING_AMOUNT
-  const selectedAmount = paymentOption === 'slot' ? slotAmount : totalPrice
-  const remaining = paymentOption === 'slot' ? Math.max(totalPrice - slotAmount, 0) : 0
+  // Only the advance is paid online; the balance is paid at the center.
+  const slotAmount = Math.min(SLOT_BOOKING_AMOUNT, totalPrice)
+  const selectedAmount = slotAmount
+  const remaining = Math.max(totalPrice - slotAmount, 0)
 
   const payOptions: { key: PaymentOption; title: string; sub: string; amount: number }[] = [
-    { key: "slot", title: "Reserve slot", sub: "Pay the rest at the center", amount: slotAmount },
-    { key: "full", title: "Pay in full", sub: "Nothing to pay later", amount: totalPrice },
+    {
+      key: "slot",
+      title: "Advance to reserve your slot",
+      sub: remaining > 0 ? `Pay the balance of ₹${remaining} at the center` : "Nothing more to pay at the center",
+      amount: slotAmount,
+    },
   ]
 
   return (
@@ -530,8 +589,8 @@ const ConfirmationModal = ({
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">Payment option</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <p className="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">Payment</p>
+            <div className="grid gap-2">
               {payOptions.map((o) => {
                 const active = paymentOption === o.key
                 return (
@@ -589,6 +648,7 @@ export default function Detailed() {
   const [loadingSlots, setLoadingSlots] = useState(false)
   const [showConfirmModal, setShowConfirmModal] = useState(false)
   const [vehicle, setVehicle] = useState<string>(DEFAULT_VEHICLE_TYPES[0])
+  const [vehicleSubType, setVehicleSubType] = useState<string>("")
   const [services, setServices] = useState<SelectedService[]>([])
   const [date, setDate] = useState("")
   const [time, setTime] = useState("")
@@ -747,13 +807,31 @@ export default function Detailed() {
     shopServicesRaw.map(s => ({
       _id: s._id,
       name: s.ServiceName,
-      price: parseInt(s.Rate) || 0,
       time: Number(s.duration) || 30,
       vehicleType: Array.isArray(s.vehicleType) && s.vehicleType.length > 0 
         ? s.vehicleType 
-        : [...DEFAULT_VEHICLE_TYPES]
+        : [...DEFAULT_VEHICLE_TYPES],
+      raw: s
     })), 
   [shopServicesRaw])
+
+  // Vehicle categories this center accepts (all three for older shops)
+  const vehicleCategories = useMemo(() => {
+    const enabled = shopCategories(center).filter((c) => c.enabled)
+    return enabled.length > 0 ? enabled : shopCategories(null)
+  }, [center])
+  const currentCategory = useMemo(() => vehicleCategories.find((c) => c.category === vehicle), [vehicleCategories, vehicle])
+  const needsSubType = !!currentCategory && currentCategory.subTypes.length > 0 && !vehicleSubType
+  const vehicleLabel = useMemo(() => {
+    const st = currentCategory?.subTypes.find((x) => x.name === vehicleSubType)
+    return st ? `${vehicle} · ${subTypeLabel(st)}` : vehicle
+  }, [currentCategory, vehicle, vehicleSubType])
+  const fromPrice = useCallback((category: string, subType: string) => {
+    const prices = shopServices
+      .map((s) => priceFor(s.raw, category, subType))
+      .filter((p): p is number => p !== null)
+    return prices.length > 0 ? Math.min(...prices) : null
+  }, [shopServices])
 
   // Calculate totals
   const totals = useMemo(() => {
@@ -765,7 +843,9 @@ export default function Detailed() {
   // Reset form when center changes
   useEffect(() => {
     if (center) {
-      setVehicle(DEFAULT_VEHICLE_TYPES[0])
+      const firstEnabled = shopCategories(center).find((c) => c.enabled)
+      setVehicle(firstEnabled?.category || DEFAULT_VEHICLE_TYPES[0])
+      setVehicleSubType("")
       setServices([])
       setDate("")
       setTime("")
@@ -787,6 +867,13 @@ export default function Detailed() {
   // Change vehicle type
   const handleVehicleChange = useCallback((newVehicle: string) => {
     setVehicle(newVehicle)
+    setVehicleSubType("")
+    setServices([])
+  }, [])
+
+  // Prices depend on the sub-type, so selected services are cleared when it changes
+  const handleSubTypeChange = useCallback((next: string) => {
+    setVehicleSubType(next)
     setServices([])
   }, [])
 
@@ -851,8 +938,9 @@ export default function Detailed() {
       endDate.setMinutes(endDate.getMinutes() + totals.totalTime)
 
       // Calculate payment amounts
-      const amountToPay = paymentOption === 'slot' ? SLOT_BOOKING_AMOUNT : totals.totalPrice
-      const remainingAmount = paymentOption === 'slot' ? totals.totalPrice - SLOT_BOOKING_AMOUNT : 0
+      // Advance only: ₹50 (or the total if the wash costs less); the rest is paid at the center
+      const amountToPay = Math.min(SLOT_BOOKING_AMOUNT, totals.totalPrice)
+      const remainingAmount = Math.max(totals.totalPrice - amountToPay, 0)
       
       // Step 1: First create the booking with pending status
       const bookingData = {
@@ -878,6 +966,7 @@ export default function Detailed() {
         currency: "INR",
         serviceType,
         vehicle,
+        vehicleSubType,
         status: 'pending', // Initial status
         originalPaymentOption: paymentOption // Keep original for reference
       }
@@ -942,7 +1031,7 @@ export default function Detailed() {
           contact: userPhone,
         },
         theme: {
-          color: "#1b5ef5",
+          color: "#154f92",
         },
         handler: async (response: RazorpayResponse) => {
           console.log("Payment successful, verifying...", response)
@@ -1013,7 +1102,7 @@ export default function Detailed() {
     }
   }, [
     canBook, center, services, date, time, serviceType, totals, 
-    paymentOption, vehicle, userId, email, userName, userPhone,
+    paymentOption, vehicle, vehicleSubType, userId, email, userName, userPhone,
     parseTimeToMinutes, navigate, processingPayment, closeConfirmModal
   ])
 
@@ -1023,7 +1112,7 @@ export default function Detailed() {
   if (!center) return <NotFound onBack={() => navigate("/#nearby")} />
 
   const steps = {
-    vehicle: true,
+    vehicle: !needsSubType,
     services: services.length > 0,
     datetime: !!(date && time),
   }
@@ -1064,7 +1153,14 @@ export default function Detailed() {
                 </div>
 
                 <Step n={1} title="Vehicle type" done={steps.vehicle}>
-                  <VehicleSelector vehicle={vehicle} onChange={handleVehicleChange} />
+                  <VehicleSelector
+                    categories={vehicleCategories}
+                    vehicle={vehicle}
+                    subType={vehicleSubType}
+                    onChange={handleVehicleChange}
+                    onSubTypeChange={handleSubTypeChange}
+                    fromPrice={fromPrice}
+                  />
                 </Step>
 
                 <Step n={2} title="Services" done={steps.services} hint={services.length ? `${services.length} selected` : undefined}>
@@ -1073,6 +1169,8 @@ export default function Detailed() {
                     selectedServices={services}
                     onToggle={toggleService}
                     vehicle={vehicle}
+                    subType={vehicleSubType}
+                    needsSubType={needsSubType}
                   />
                 </Step>
 
@@ -1140,7 +1238,7 @@ export default function Detailed() {
         onClose={closeConfirmModal}
         onConfirm={handleBook}
         center={center}
-        vehicle={vehicle}
+        vehicle={vehicleLabel}
         selectedServices={services}
         date={date}
         time={time}

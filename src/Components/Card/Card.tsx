@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Clock, Navigation, Crown, MapPin, ArrowRight, LocateFixed, Car } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { getShopInfo } from "../../Api/Shop";
+import { getAllShops, getShopInfo } from "../../Api/Shop";
 import Button from "../ui/Button";
 import { Badge, EmptyState, Skeleton } from "../ui/Feedback";
 
@@ -12,9 +12,21 @@ type Shop = {
   Timing: string;
   City: string;
   ExactLocation: string;
-  distance: number;
+  distance?: number;
   IsPremium: boolean;
+  ExactLocationCoord?: { coordinates?: [number, number] };
 };
+
+// Straight-line distance in metres between two [lng, lat] points.
+function distanceMeters(lng1: number, lat1: number, lng2: number, lat2: number) {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 type Status = "locating" | "loading" | "ready" | "denied" | "error";
 
@@ -24,17 +36,38 @@ export default function Card() {
   const sectionRef = useRef<HTMLElement>(null);
   const [shops, setShops] = useState<Shop[]>([]);
   const [status, setStatus] = useState<Status>("locating");
+  // True when nothing was within range and we're showing every center instead.
+  const [showingAll, setShowingAll] = useState(false);
 
   /* ================= FETCH SHOPS ================= */
   const fetchNearbyShops = async (lng: number, lat: number) => {
     setStatus("loading");
+    setShowingAll(false);
     try {
       const response = await getShopInfo(lng, lat);
       setShops(response.shops || []);
       setStatus("ready");
-    } catch (error) {
-      console.error("Fetch shops error:", error);
-      setStatus("error");
+    } catch (error: any) {
+      // 404 just means "no centers within range", not a connection problem.
+      if (error?.response?.status !== 404) {
+        console.error("Fetch shops error:", error);
+        setStatus("error");
+        return;
+      }
+      try {
+        const all = await getAllShops();
+        const list: Shop[] = (Array.isArray(all?.data) ? all.data : []).map((s: Shop) => {
+          const c = s.ExactLocationCoord?.coordinates;
+          return c && c.length === 2 ? { ...s, distance: distanceMeters(lng, lat, c[0], c[1]) } : s;
+        });
+        list.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+        setShops(list);
+        setShowingAll(list.length > 0);
+        setStatus("ready");
+      } catch (fallbackError) {
+        console.error("Fetch all shops error:", fallbackError);
+        setStatus("error");
+      }
     }
   };
 
@@ -126,6 +159,13 @@ export default function Card() {
           />
         )}
 
+        {status === "ready" && showingAll && (
+          <p className="mb-6 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+            <MapPin className="h-4 w-4 shrink-0" />
+            No centers within 20 km of you yet, so we're showing all centers, closest first.
+          </p>
+        )}
+
         {status === "ready" && shops.length > 0 && (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {shops.map((shop, i) => (
@@ -135,7 +175,7 @@ export default function Card() {
                 className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift animate-fade-up"
                 style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }}
               >
-                <div className="relative h-48 overflow-hidden bg-gradient-to-br from-brand-100 to-cyan-50">
+                <div className="relative h-48 overflow-hidden bg-gradient-to-br from-brand-100 to-accent-50">
                   {shop.ProfileImage ? (
                     <img
                       src={shop.ProfileImage}
@@ -156,10 +196,12 @@ export default function Card() {
                     </Badge>
                   )}
 
-                  <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-sm backdrop-blur">
-                    <Navigation className="h-3.5 w-3.5 text-brand-600" />
-                    {(shop.distance / 1000).toFixed(1)} km
-                  </span>
+                  {typeof shop.distance === "number" && (
+                    <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-sm backdrop-blur">
+                      <Navigation className="h-3.5 w-3.5 text-brand-600" />
+                      {(shop.distance / 1000).toFixed(1)} km
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">

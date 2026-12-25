@@ -128,3 +128,23 @@ export const updateShopSlotCapacity = async (slotCapacity: {
         throw error;
     }
 }
+export type VehicleCategoryPayload = {
+    category: "Car" | "Bike" | "Heavy Vehicle";
+    enabled: boolean;
+    subTypes: { name: string; note?: string }[];
+};
+
+export const getVehicleCategories = async () => {
+    const response = await Axios.get(`${BASE_URL}/vehicle-categories`);
+    return response.data; // { success, data: VehicleCategoryPayload[] }
+}
+
+export const updateVehicleCategories = async (vehicleCategories: VehicleCategoryPayload[]) => {
+    const response = await Axios.put(`${BASE_URL}/vehicle-categories`, { vehicleCategories });
+    return response.data; // { success, message, data }
+}
+
+export const editService = async (serviceId: string, data: any) => {
+    const response = await Axios.put(`${BASE_URL}/editService/${serviceId}`, data);
+    return response.data; // { success, message, service }
+}

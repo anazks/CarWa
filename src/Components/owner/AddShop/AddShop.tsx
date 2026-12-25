@@ -241,7 +241,7 @@ export default function AddShop() {
         <aside>
           <div className="space-y-4 lg:sticky lg:top-24">
             <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft">
-              <div className="relative h-36 bg-gradient-to-br from-brand-100 to-cyan-50">
+              <div className="relative h-36 bg-gradient-to-br from-brand-100 to-accent-50">
                 {profileImage ? (
                   <img src={profileImage} alt="" className="h-full w-full object-cover" onError={(e) => (e.currentTarget.style.display = "none")} />
                 ) : (

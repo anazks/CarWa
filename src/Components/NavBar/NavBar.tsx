@@ -90,7 +90,7 @@ export default function NavBar() {
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-cyan-500 text-xs font-bold text-white">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-accent-500 text-xs font-bold text-white">
                   {initials}
                 </span>
                 <span className="max-w-[120px] truncate text-sm font-semibold text-slate-700">{user.firstName}</span>
@@ -142,7 +142,7 @@ export default function NavBar() {
         <div className="border-t border-slate-100 bg-white px-4 pt-3 pb-5 shadow-lg animate-fade-up lg:hidden">
           {user && (
             <div className="mb-3 flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-cyan-500 text-sm font-bold text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-accent-500 text-sm font-bold text-white">
                 {initials}
               </span>
               <div className="min-w-0">

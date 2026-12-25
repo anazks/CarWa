@@ -59,7 +59,9 @@ export default function OwnerLayout({ title, subtitle, actions, children }: Owne
             end
             className={({ isActive }) =>
               `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-                isActive ? "bg-brand-600 text-white shadow-glow" : "text-slate-400 hover:bg-white/5 hover:text-white"
+                isActive
+                  ? "bg-gradient-to-r from-brand-600 to-brand-700 text-white shadow-glow ring-1 ring-inset ring-white/10 [&>svg]:text-accent-300"
+                  : "text-slate-400 hover:bg-white/5 hover:text-white"
               }`
             }
           >
@@ -75,7 +77,7 @@ export default function OwnerLayout({ title, subtitle, actions, children }: Owne
 
       <div className="border-t border-white/10 p-3">
         <div className="flex items-center gap-3 rounded-xl px-2 py-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-cyan-500 text-xs font-bold text-white">{initials}</span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-accent-500 text-xs font-bold text-white">{initials}</span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-white">{name}</p>
             <p className="truncate text-xs text-slate-500">{user?.email}</p>

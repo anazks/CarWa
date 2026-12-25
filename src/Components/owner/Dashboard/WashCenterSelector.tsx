@@ -11,7 +11,7 @@ export default function WashCenterSelector() {
       <select
         value={selected}
         onChange={(e) => setSelected(e.target.value)}
-        className="border p-2 rounded focus:ring-2 focus:ring-[#D4AF37] outline-none"
+        className="border p-2 rounded focus:ring-2 focus:ring-brand-500 outline-none"
       >
         {centers.map((c) => (
           <option key={c} value={c}>

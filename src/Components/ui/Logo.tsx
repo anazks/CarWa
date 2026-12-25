@@ -6,8 +6,8 @@ export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <defs>
         <linearGradient id="bmw-logo" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#0d9488" />
-          <stop offset="1" stopColor="#14b8a6" />
+          <stop offset="0" stopColor="#0b3463" />
+          <stop offset="1" stopColor="#154f92" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="16" fill="url(#bmw-logo)" />
@@ -17,14 +17,14 @@ export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
       />
       <path
         d="M25.5 38.5a6.5 6.5 0 0 0 6.5 6.5"
-        stroke="#0d9488"
+        stroke="#154f92"
         strokeWidth="3"
         strokeLinecap="round"
         fill="none"
       />
       <path
         d="M47 13l1.3 3.2L51.5 17.5l-3.2 1.3L47 22l-1.3-3.2L42.5 17.5l3.2-1.3z"
-        fill="#ccfbf1"
+        fill="#5eead4"
       />
     </svg>
   );

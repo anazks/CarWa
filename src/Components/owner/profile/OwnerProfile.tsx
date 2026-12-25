@@ -187,7 +187,7 @@ export default function OwnerProfile() {
           {/* Owner card */}
           <Panel title="Owner details" subtitle="Used for account and payout communication" icon={<User />}>
             <div className="mb-6 flex items-center gap-4">
-              <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-cyan-500 text-xl font-extrabold text-white">{initials}</span>
+              <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 text-xl font-extrabold text-white">{initials}</span>
               <div className="min-w-0">
                 <p className="truncate text-lg font-bold text-slate-900">{ownerInfo.name || "Shop owner"}</p>
                 <p className="truncate text-sm text-slate-500">{ownerInfo.email}</p>
@@ -228,7 +228,7 @@ export default function OwnerProfile() {
           {/* Shop card */}
           {shop ? (
             <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft">
-              <div className="relative h-44 bg-gradient-to-br from-brand-100 to-cyan-50">
+              <div className="relative h-44 bg-gradient-to-br from-brand-100 to-accent-50">
                 {shop.ProfileImage ? (
                   <img src={shop.ProfileImage} alt={shop.ShopName} className="h-full w-full object-cover" onError={(e) => (e.currentTarget.style.display = "none")} />
                 ) : (

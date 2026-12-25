@@ -18,6 +18,14 @@ export const getShopInfo = async (lng: number, lat: number) => {
   }
 };
 
+/**
+ * Fetch every shop (no location filter). Used when nothing is nearby.
+ */
+export const getAllShops = async () => {
+  const response = await Axios.get("/shop/ViewAllShop");
+  return response.data; // { success, message, data: shops[] }
+};
+
 export const getShopDetails = async (shopId: string) => {
   try {
     console.log("Fetching details for shop ID:", shopId);
