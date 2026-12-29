@@ -7,6 +7,10 @@ const userLogin = async (data: { email: string; password: string }) => {
     throw error;
   } 
 };
+const userGoogleSignIn = async (idToken: string) => {
+  const response = await Axios.post("/auth/user/google-sigin", { idToken, role: "user" });
+  return response.data; // { success, message, token, user }
+};
 const userRegister = async ( data:any)=>{
   try {
     const response = await Axios.post("/auth/user/register/", data);
@@ -49,4 +53,4 @@ const shopRegister = async ( data:any)=>{
     throw error;
   }
 }
-export { userLogin, getProfile,userRegister,shopLogin,shopRegister,getShopProfile };
+export { userLogin, userGoogleSignIn, getProfile,userRegister,shopLogin,shopRegister,getShopProfile };

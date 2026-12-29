@@ -13,6 +13,7 @@ import History from "./Components/History/History";
 import Profile from "./Components/Profile/Profile";
 import Login from "./Components/Login/Login";
 import Register from "./Components/Register/Register";
+import PrivacyPolicy from "./Components/Privacy/PrivacyPolicy";
 
 /* OWNER COMPONENTS */
 import OwnerLogin from "./Components/owner/Login/Ownerlogin";
@@ -89,6 +90,7 @@ export default function App() {
             <Route path="/services" element={<Services />} />
             <Route path="/history" element={<History />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 

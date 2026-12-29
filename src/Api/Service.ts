@@ -105,6 +105,12 @@ export const getMyShopBookings = async (page = 1, limit = 50) => {
     }
 }
 
+// code: a scanned QR code, or the booking ID (full or the last 8 characters)
+export const lookupOwnerBooking = async (code: string) => {
+    const response = await Axios.get(`${BASE_URL}/booking-lookup`, { params: { code } });
+    return response.data; // { success, data: booking }
+}
+
 export const updateOwnerBookingStatus = async (bookingId: string, bookingStatus: string) => {
     try {
         const response = await Axios.put(`${BASE_URL}/booking-status/${bookingId}`, { bookingStatus });

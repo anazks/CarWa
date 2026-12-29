@@ -75,6 +75,7 @@ export default function Footer() {
       <div className="relative border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</p>
+          <Link to="/privacy" className="hover:text-accent-300">Privacy Policy</Link>
           <p>Made for car lovers in India 🇮🇳</p>
         </div>
       </div>

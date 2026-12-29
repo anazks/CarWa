@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Search, CalendarDays, Clock, Car, CheckCircle2, PlayCircle, ChevronRight, X, Phone, Mail, User, Wallet, Receipt, MapPin, Wrench, Copy } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowRight, Search, CalendarDays, Clock, Car, CheckCircle2, PlayCircle, ChevronRight, X, Phone, Mail, User, Wallet, Receipt, MapPin, Wrench, Copy, QrCode, ScanLine } from "lucide-react";
 import OwnerLayout from "../Layout/OwnerLayout";
+import BookingQr from "./BookingQr";
+import ScanBooking from "./ScanBooking";
 import Button from "../../ui/Button";
 import { Alert, Badge, EmptyState, PageLoader } from "../../ui/Feedback";
 import { getMyShopBookings, updateOwnerBookingStatus } from "../../../Api/Service";
@@ -52,8 +54,8 @@ function money(b: any) {
 function mapApiBooking(b: any): Booking {
   const first = b.userId?.firstName || "";
   const last = b.userId?.lastName || "";
-  const customer = `${first} ${last}`.trim() || "Customer";
-  const phone = b.userId?.mobileNo || "—";
+  const customer = b.guest?.name || `${first} ${last}`.trim() || "Customer";
+  const phone = b.guest?.mobile || b.userId?.mobileNo || "—";
 
   const serviceNames = Array.isArray(b.services) && b.services.length > 0
     ? b.services.map((s: any) => s.name).filter(Boolean).join(", ")
@@ -95,6 +97,17 @@ export default function OwnerBookings() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const closeScanner = useCallback(() => setScanning(false), []);
+  // Open the scanned booking, adding it if it isn't among the ones loaded.
+  const openFound = useCallback((raw: unknown) => {
+    const found = mapApiBooking(raw);
+    setBookings((prev) =>
+      prev.some((b) => b.id === found.id) ? prev.map((b) => (b.id === found.id ? found : b)) : [found, ...prev]
+    );
+    setScanning(false);
+    setDetailsId(found.id);
+  }, []);
   const details = bookings.find((b) => b.id === detailsId) || null;
 
   // Rows and cards open the details panel on click, Enter or Space.
@@ -163,13 +176,15 @@ export default function OwnerBookings() {
   );
 
   const visible = bookings.filter((b) => {
-    const q = query.toLowerCase();
+    const q = query.trim().replace(/^#/, "").toLowerCase();
     const matchesQ =
       !q ||
       b.customer.toLowerCase().includes(q) ||
       b.phone.toLowerCase().includes(q) ||
       b.vehicle.toLowerCase().includes(q) ||
-      b.service.toLowerCase().includes(q);
+      b.service.toLowerCase().includes(q) ||
+      b.id.includes(q) ||
+      (b.raw.guest?.vehicleNumber || "").toLowerCase().includes(q.replace(/\s/g, ""));
     return matchesQ && (filter === "All" || b.status === filter);
   });
 
@@ -202,7 +217,11 @@ export default function OwnerBookings() {
               </button>
             ))}
           </div>
-          <div className="relative lg:w-72">
+          <div className="flex flex-col gap-3 sm:flex-row">
+          <Button className="h-10" onClick={() => setScanning(true)} leftIcon={<ScanLine className="h-4 w-4" />}>
+            Scan QR / Booking ID
+          </Button>
+          <div className="relative flex-1 lg:w-72 lg:flex-none">
             <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               value={query}
@@ -210,6 +229,7 @@ export default function OwnerBookings() {
               placeholder="Search customer, phone, service"
               className="h-10 w-full rounded-xl border border-slate-200 bg-white pr-3 pl-10 text-sm outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
             />
+          </div>
           </div>
         </div>
 
@@ -379,6 +399,8 @@ export default function OwnerBookings() {
         )}
       </div>
 
+      {scanning && <ScanBooking onFound={openFound} onClose={closeScanner} />}
+
       {details && (
         <BookingDetails
           booking={details}
@@ -458,7 +480,7 @@ function BookingDetails({
   const { total, paid, balance: due, status: payStatus } = money(r);
   const pay = PAYMENT_STATUS[payStatus] || PAYMENT_STATUS.unpaid;
   const email = r.userId?.email;
-  const phone = r.userId?.mobileNo;
+  const phone = r.guest?.mobile || r.userId?.mobileNo;
   const washer = r.washerId?.WasherName || "Shop owner";
   const start = fmtTime(r.timeSlot?.startingTime);
   const end = fmtTime(r.timeSlot?.endingTime);
@@ -490,6 +512,7 @@ function BookingDetails({
             <div className="mt-2 flex flex-wrap gap-2">
               <Badge tone={STATUS_TONE[booking.status]}>{STATUS_LABEL[booking.status]}</Badge>
               <Badge tone={pay.tone}>{pay.label}</Badge>
+              {r.isGuest && <Badge tone="neutral">Guest</Badge>}
             </div>
           </div>
           <button onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
@@ -556,6 +579,7 @@ function BookingDetails({
             <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
               <span className="rounded-md bg-slate-100 px-2 py-1 font-semibold text-slate-800">{r.vehicle || "Car"}</span>
               {r.vehicleSubType && <span className="rounded-md bg-brand-50 px-2 py-1 font-semibold text-brand-700">{r.vehicleSubType}</span>}
+              {r.guest?.vehicleNumber && <span className="rounded-md border border-slate-300 px-2 py-1 font-mono font-bold text-slate-900">{r.guest.vehicleNumber}</span>}
             </div>
             {services.length === 0 ? (
               <p className="text-sm text-slate-500">{booking.service}</p>
@@ -588,6 +612,10 @@ function BookingDetails({
                 <Item label="Payment ID" value={r.paymentId && r.paymentId !== "not added" ? r.paymentId : "—"} icon={<Receipt className="h-3.5 w-3.5" />} mono />
               </div>
             </dl>
+          </DetailSection>
+
+          <DetailSection icon={<QrCode />} title="Booking QR code">
+            <BookingQr bookingId={booking.id} />
           </DetailSection>
         </div>
 

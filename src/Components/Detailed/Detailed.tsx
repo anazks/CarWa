@@ -1031,7 +1031,7 @@ export default function Detailed() {
           contact: userPhone,
         },
         theme: {
-          color: "#154f92",
+          color: "#0066f3",
         },
         handler: async (response: RazorpayResponse) => {
           console.log("Payment successful, verifying...", response)

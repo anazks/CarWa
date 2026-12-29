@@ -1,43 +1,41 @@
 import { Link } from "react-router-dom";
 import { BRAND } from "../../config/brand";
+import { LOGO_BLUE, LOGO_NAVY, LOGO_PATHS, LOGO_VIEWBOX, MARK_VIEWBOX } from "./logoPaths";
 
+// The logo blue is too dim on navy, so dark backgrounds get a lighter one.
+const BLUE_ON_DARK = "#3d91ff";
+
+function Pin({ blue = LOGO_BLUE }: { blue?: string }) {
+  return (
+    <>
+      <path d={LOGO_PATHS.pin} fill={blue} />
+      <path d={LOGO_PATHS.car} fill="#ffffff" />
+      <path d={LOGO_PATHS.carDetails} fill={blue} />
+    </>
+  );
+}
+
+/** The car-in-a-pin symbol on its own. */
 export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="bmw-logo" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#0b3463" />
-          <stop offset="1" stopColor="#154f92" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="url(#bmw-logo)" />
-      <path
-        d="M32 13c0 0-13.5 15-13.5 24.5a13.5 13.5 0 0 0 27 0C45.5 28 32 13 32 13z"
-        fill="#ffffff"
-      />
-      <path
-        d="M25.5 38.5a6.5 6.5 0 0 0 6.5 6.5"
-        stroke="#154f92"
-        strokeWidth="3"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M47 13l1.3 3.2L51.5 17.5l-3.2 1.3L47 22l-1.3-3.2L42.5 17.5l3.2-1.3z"
-        fill="#5eead4"
-      />
+    <svg viewBox={MARK_VIEWBOX} className={className} aria-hidden="true">
+      <Pin />
     </svg>
   );
 }
 
+/** The full wordmark. `dark` turns the navy letters white and lightens the blue for dark backgrounds. */
 export default function Logo({ to = "/", dark = false, subtitle }: { to?: string; dark?: boolean; subtitle?: string }) {
+  const blue = dark ? BLUE_ON_DARK : LOGO_BLUE;
   return (
-    <Link to={to} className="flex items-center gap-2.5">
-      <LogoMark />
-      <div className="leading-tight">
-        <span className={`block text-lg font-extrabold tracking-tight ${dark ? "text-white" : "text-slate-900"}`}>{BRAND.name}</span>
-        {subtitle && <span className={`block text-[11px] font-medium ${dark ? "text-slate-400" : "text-slate-500"}`}>{subtitle}</span>}
-      </div>
+    <Link to={to} aria-label={BRAND.name} className="inline-block shrink-0">
+      <svg viewBox={LOGO_VIEWBOX} className="block h-9 w-auto" aria-hidden="true">
+        <path d={LOGO_PATHS.bookMy} fill={dark ? "#ffffff" : LOGO_NAVY} fillRule="evenodd" />
+        <Pin blue={blue} />
+        <path d={LOGO_PATHS.wash} fill={blue} fillRule="evenodd" />
+        <path d={LOGO_PATHS.splash} fill={blue} />
+      </svg>
+      {subtitle && <span className={`mt-0.5 block text-[11px] leading-none font-medium ${dark ? "text-slate-400" : "text-slate-500"}`}>{subtitle}</span>}
     </Link>
   );
 }

@@ -89,6 +89,8 @@ export default function Register() {
         <Button type="submit" size="lg" fullWidth loading={loading} disabled={!firstName || !lastName || !mobileNo || !email || !city || !password}>
           {loading ? "Creating account…" : "Create business account"}
         </Button>
+
+        <p className="text-center text-xs text-slate-400">By creating an account you agree to our <Link to="/privacy" target="_blank" className="underline hover:text-brand-600">Privacy Policy</Link>.</p>
       </form>
     </AuthLayout>
   );

@@ -5,6 +5,7 @@ import { userRegister } from "../../Api/Auth";
 import { useAuth } from "../../Context/UserContext";
 import AuthLayout from "../ui/AuthLayout";
 import Button from "../ui/Button";
+import GoogleSignIn from "../ui/GoogleSignIn";
 import { Input } from "../ui/Field";
 import { Alert } from "../ui/Feedback";
 
@@ -125,6 +126,7 @@ export default function RegisterPage() {
         </>
       }
     >
+      <GoogleSignIn dividerText="or register with email" />
       <form onSubmit={handleRegister} className="space-y-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="First name" name="firstName" required value={formData.firstName} onChange={handleChange} placeholder="John" maxLength={40} icon={<User />} autoComplete="given-name" />
@@ -153,7 +155,7 @@ export default function RegisterPage() {
           {loading ? "Creating account…" : "Create account"}
         </Button>
 
-        <p className="text-center text-xs text-slate-400">By creating an account you agree to our Terms and Privacy Policy.</p>
+        <p className="text-center text-xs text-slate-400">By creating an account you agree to our <Link to="/privacy" target="_blank" className="underline hover:text-brand-600">Privacy Policy</Link>.</p>
       </form>
     </AuthLayout>
   );

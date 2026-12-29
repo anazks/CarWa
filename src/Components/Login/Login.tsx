@@ -5,6 +5,7 @@ import { userLogin } from "../../Api/Auth";
 import { useAuth } from "../../Context/UserContext";
 import AuthLayout from "../ui/AuthLayout";
 import Button from "../ui/Button";
+import GoogleSignIn from "../ui/GoogleSignIn";
 import { Input } from "../ui/Field";
 import { Alert } from "../ui/Feedback";
 
@@ -76,6 +77,7 @@ export default function LoginPage() {
         </>
       }
     >
+      <GoogleSignIn dividerText="or sign in with email" />
       <form onSubmit={handleLogin} className="space-y-5" noValidate>
         <Input
           label="Email address"

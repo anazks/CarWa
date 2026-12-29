@@ -185,7 +185,7 @@ export default function OwnerDashboard() {
             <div className="divide-y divide-slate-100">
               {recentBookings.map((b) => {
                 const customerName =
-                  `${b.userId?.firstName || ""} ${b.userId?.lastName || ""}`.trim() || "Customer";
+                  b.guest?.name || `${b.userId?.firstName || ""} ${b.userId?.lastName || ""}`.trim() || "Customer";
                 const serviceText =
                   Array.isArray(b.services) && b.services.length > 0
                     ? b.services.map((s: any) => s.name).filter(Boolean).join(", ")

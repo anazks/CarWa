@@ -6,39 +6,39 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Primary: deep navy blue */
-  --color-brand-50: #eef5fb;
-  --color-brand-100: #d8e7f5;
-  --color-brand-200: #b3cfeb;
-  --color-brand-300: #82b0dd;
-  --color-brand-400: #4f8bcb;
-  --color-brand-500: #2a6bb3;
-  --color-brand-600: #154f92;
-  --color-brand-700: #0f4179;
-  --color-brand-800: #0b3463;
-  --color-brand-900: #0a2a4f;
-  --color-brand-950: #061a33;
+  /* Primary: logo blue (600) to logo navy (950) */
+  --color-brand-50: #edf5ff;
+  --color-brand-100: #d6e8ff;
+  --color-brand-200: #b0d2ff;
+  --color-brand-300: #7ab4ff;
+  --color-brand-400: #3d91ff;
+  --color-brand-500: #1478ff;
+  --color-brand-600: #0066f3;
+  --color-brand-700: #0053c7;
+  --color-brand-800: #02409a;
+  --color-brand-900: #022c6b;
+  --color-brand-950: #011845;
 
-  /* Accent: aqua */
-  --color-accent-50: #f0fdfa;
-  --color-accent-100: #ccfbf1;
-  --color-accent-200: #99f6e4;
-  --color-accent-300: #5eead4;
-  --color-accent-400: #2dd4bf;
-  --color-accent-500: #14b8a6;
-  --color-accent-600: #0d9488;
-  --color-accent-700: #0f766e;
-  --color-accent-800: #115e59;
-  --color-accent-900: #134e4a;
+  /* Accent: water blue */
+  --color-accent-50: #eff8ff;
+  --color-accent-100: #daeeff;
+  --color-accent-200: #b8deff;
+  --color-accent-300: #8cc8ff;
+  --color-accent-400: #57adff;
+  --color-accent-500: #2e95ff;
+  --color-accent-600: #0b7bf0;
+  --color-accent-700: #0762c4;
+  --color-accent-800: #0a4f9b;
+  --color-accent-900: #0d427d;
 
-  /* Dark surfaces (navy-black) */
-  --color-ink-900: #0b1b33;
-  --color-ink-950: #071426;
+  /* Dark surfaces (logo navy) */
+  --color-ink-900: #0a2558;
+  --color-ink-950: #011845;
 
-  --shadow-soft: 0 1px 2px rgb(11 27 51 / 0.04), 0 4px 16px -4px rgb(11 27 51 / 0.07);
-  --shadow-lift: 0 2px 4px rgb(11 27 51 / 0.05), 0 16px 36px -12px rgb(11 27 51 / 0.18);
-  --shadow-glow: 0 10px 28px -10px rgb(21 79 146 / 0.55);
-  --shadow-glow-accent: 0 10px 28px -10px rgb(20 184 166 / 0.55);
+  --shadow-soft: 0 1px 2px rgb(1 24 69 / 0.04), 0 4px 16px -4px rgb(1 24 69 / 0.07);
+  --shadow-lift: 0 2px 4px rgb(1 24 69 / 0.05), 0 16px 36px -12px rgb(1 24 69 / 0.18);
+  --shadow-glow: 0 10px 28px -10px rgb(0 102 243 / 0.55);
+  --shadow-glow-accent: 0 10px 28px -10px rgb(46 149 255 / 0.55);
 
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-float: float 6s ease-in-out infinite;
